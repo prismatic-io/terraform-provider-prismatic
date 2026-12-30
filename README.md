@@ -1,75 +1,67 @@
 # Prismatic Terraform Provider
 
-Terraform Provider for the [Prismatic](https://prismatic.io/) platform.
+Use this Terraform and OpenTofu provider to manage [Prismatic](https://prismatic.io/docs/) resources, including integrations, custom connectors, organization users, and signing keys.
 
-## Installation
+## Requirements
 
-### Requirements
+You need one of the following:
 
-This provider requires **Terraform 1.0 or later** and is built on the [Terraform Plugin Framework](https://developer.hashicorp.com/terraform/plugin/framework).
+- [Terraform](https://developer.hashicorp.com/terraform/install) 1.0 or later
+- [OpenTofu](https://opentofu.org/) 1.6 or later
 
-It is also compatible with **[OpenTofu](https://opentofu.org/) 1.6 or later**, and is published to both the
-[Terraform Registry](https://registry.terraform.io/providers/prismatic-io/prismatic) and the
-[OpenTofu Registry](https://search.opentofu.org/provider/prismatic-io/prismatic/latest).
+The provider is published to the [Terraform Registry](https://registry.terraform.io/providers/prismatic-io/prismatic/latest) and the [OpenTofu Registry](https://search.opentofu.org/provider/prismatic-io/prismatic/latest).
 
-Terraform uses the [Terraform Registry](https://registry.terraform.io/) to download and install providers. To install this provider, copy and paste the following into your Terraform configuration and run `terraform init`.
+## Quick start
 
-```tf
-terraform {
-	required_version = ">= 1.0"
+1. Add the provider to your configuration. This example imports an integration from its YAML definition, which it reads from `integration.yaml` in the same directory:
 
-	required_providers {
-		prismatic = {
-			source = "prismatic-io/prismatic"
-			version = "0.2.0"
-		}
-	}
-}
+   ```tf
+   terraform {
+     required_version = ">= 1.0"
 
-provider "prismatic" {}
-```
+     required_providers {
+       prismatic = {
+         source  = "prismatic-io/prismatic"
+         version = "~> 0.5.1"
+       }
+     }
+   }
 
-```sh
-$ terraform init
-```
+   provider "prismatic" {}
 
-## Usage
+   resource "prismatic_integration" "example" {
+     definition = file("${path.module}/integration.yaml")
+   }
+   ```
 
-You can find examples on usage under the [examples](examples) folder.
+2. Set your credentials. The provider connects to `https://app.prismatic.io` by default. If your tenant is in another [region](https://prismatic.io/docs/configure-prismatic/deployment-regions/) or a private cloud, export `PRISMATIC_URL` first. Then use the [Prism CLI](https://prismatic.io/docs/cli/) to log in and save a refresh token to the environment variable that the provider reads:
 
-## What is Prismatic?
+   ```sh
+   prism login
+   export PRISMATIC_REFRESH_TOKEN="$(prism me token --type refresh)"
+   ```
 
-Prismatic is the leading embedded iPaaS, enabling B2B SaaS teams to ship product integrations faster and with less dev time. The only embedded iPaaS that empowers both developers and non-developers with tools for the complete integration lifecycle, Prismatic includes low-code and code-native building options, deployment and management tooling, and self-serve customer tools.
+   If your refresh token grants access to multiple tenants, also export `PRISMATIC_TENANT_ID`. Run `prism me` to find your tenant ID.
 
-Prismatic's unparalleled versatility lets teams deliver any integration from simple to complex in one powerful platform. SaaS companies worldwide, from startups to Fortune 500s, trust Prismatic to help connect their products to the other products their customers use.
+3. Initialize your working directory and apply the configuration. With OpenTofu, use `tofu` in place of `terraform`:
 
-With Prismatic, you can:
+   ```sh
+   terraform init
+   terraform apply
+   ```
 
-- Build [integrations](https://prismatic.io/docs/integrations/) using our [intuitive low-code designer](https://prismatic.io/docs/integrations/low-code-integration-designer/) or [code-native](https://prismatic.io/docs/integrations/code-native/) approach in your preferred IDE
-- Leverage pre-built [connectors](https://prismatic.io/docs/components/) for common integration tasks, or develop custom connectors using our TypeScript SDK
-- Embed a native [integration marketplace](https://prismatic.io/docs/embed/) in your product for customer self-service
-- Configure and deploy customer-specific integration instances with powerful configuration tools
-- Support customers efficiently with comprehensive [logging, monitoring, and alerting](https://prismatic.io/docs/monitor-instances/)
-- Run integrations in a secure, scalable infrastructure designed for B2B SaaS
-- Customize the platform to fit your product, industry, and development workflows
+## Documentation
 
-## Who uses Prismatic?
+- [Provider reference](https://registry.terraform.io/providers/prismatic-io/prismatic/latest/docs): provider configuration, resources, and data sources
+- [Authentication in a CI/CD system](https://prismatic.io/docs/api/ci-cd-system/): get and revoke refresh tokens
+- [Integrations](https://prismatic.io/docs/integrations/) and [custom connectors](https://prismatic.io/docs/custom-connectors/): build the integrations and connectors that you manage with this provider
 
-Prismatic is built for B2B software companies that need to provide integrations to their customers. Whether you're a growing SaaS startup or an established enterprise, Prismatic's platform scales with your integration needs.
+To publish connectors and integrations from GitHub Actions without Terraform, use [component-publisher](https://github.com/prismatic-io/component-publisher) and [integration-publisher](https://github.com/prismatic-io/integration-publisher).
 
-Our platform is particularly powerful for teams serving specialized vertical markets. We provide the flexibility and tools to build exactly the integrations your customers need, regardless of the systems you're connecting to or how unique your integration requirements may be.
+## Development
 
-## What kind of integrations can you build using Prismatic?
-
-Prismatic supports integrations of any complexity - from simple data syncs to sophisticated, industry-specific solutions. Teams use it to build integrations between any type of system, whether modern SaaS or legacy with standard or custom protocols. Here are some example use cases:
-
-- Connect your product with customers' ERPs, CRMs, and other business systems
-- Process data from multiple sources with customer-specific transformation requirements
-- Automate workflows with customizable triggers, actions, and schedules
-- Handle complex authentication flows and data mapping scenarios
-
-For information on the Prismatic platform, check out our [website](https://prismatic.io/) and [docs](https://prismatic.io/docs/).
+See [DEV.md](DEV.md) for tooling, tests, and compatibility checks.
 
 ## License
 
-This repository is MIT licensed.
+This repository is [MIT licensed](LICENSE).
